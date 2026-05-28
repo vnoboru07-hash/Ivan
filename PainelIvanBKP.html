@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Casa Automatizada - Grupo 7</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700&display=swap');
+
+    :root {
+      --bg: #0d0f14;
+      --panel: #13161e;
+      --border: #1e2530;
+      --accent: #e8c840;
+      --accent2: #3ecfcf;
+      --text: #d4dbe8;
+      --muted: #5a6478;
+      --on: #2aff8a;
+      --off: #3a3f4d;
+      --on-glow: rgba(42, 255, 138, 0.15);
+      --err: #e24b4a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(232,200,64,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,200,64,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      position: relative;
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .header-brand { display: flex; align-items: center; gap: 16px; padding: 1.25rem 0; }
+
+    .header-icon {
+      width: 42px; height: 42px;
+      border: 1px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .header-icon svg { width: 22px; height: 22px; fill: var(--accent); }
+
+    .header-title h1 {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .header-title span { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+
+    .ip-bar {
+      position: relative; z-index: 10;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 2rem;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    .ip-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem; color: var(--muted); text-transform: uppercase;
+    }
+
+    .ip-input {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 0.4rem 0.75rem; width: 180px; outline: none;
+    }
+
+    .ip-input:focus { border-color: var(--accent); }
+
+    .ip-hint { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: var(--muted); }
+
+    main {
+      position: relative; z-index: 10; flex: 1;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 2rem 1rem; gap: 2rem;
+    }
+
+    .section-label {
+      width: 100%; max-width: 640px;
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .section-label span {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem; color: var(--muted); text-transform: uppercase;
+    }
+
+    .floor-plan {
+      width: 100%; max-width: 640px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+
+    .room-card {
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;
+      position: relative;
+    }
+
+    .room-card.full-row {
+      grid-column: 1 / -1; max-width: 50%; margin: 0 auto; width: 100%;
+    }
+
+    .room-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 2px; background: var(--off);
+    }
+
+    .room-card.on::before { background: var(--on); }
+
+    .room-card.on { border-color: rgba(42,255,138,0.25); }
+
+    .room-top { display: flex; justify-content: space-between; }
+
+    .room-info { display: flex; flex-direction: column; gap: 4px; }
+
+    .room-number { font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; color: var(--muted); }
+
+    .room-name { font-size: 1rem; font-weight: 600; }
+
+    .room-pin { font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; color: var(--accent2); }
+
+    .room-icon {
+      width: 36px; height: 36px; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .room-icon svg { width: 18px; height: 18px; fill: var(--muted); }
+
+    .toggle-row { display: flex; gap: 8px; }
+
+    .btn-action, .btn-master {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); padding: 0.5rem; cursor: pointer; flex: 1;
+    }
+
+    .btn-action:hover, .btn-master:hover {
+      border-color: var(--accent2); color: var(--accent2);
+    }
+
+    .room-status { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: var(--muted); }
+    .room-status.ok  { color: var(--on); }
+    .room-status.err { color: var(--err); }
+
+    .master-bar {
+      width: 100%; max-width: 640px;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .master-label strong { display: block; font-size: 0.85rem; }
+
+    .master-label span { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: var(--muted); }
+
+    .master-actions { display: flex; gap: 8px; }
+
+    .temp-display { font-family: 'Share Tech Mono', monospace; font-size: 1.4rem; color: var(--accent2); }
+
+    .log-panel {
+      width: 100%; max-width: 640px;
+      background: var(--panel); border: 1px solid var(--border); overflow: hidden;
+    }
+
+    .log-header { padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
+
+    .log-header span { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; color: var(--muted); }
+
+    .log-body {
+      padding: 0.75rem 1rem; display: flex; flex-direction: column;
+      gap: 4px; max-height: 100px; overflow-y: auto;
+    }
+
+    .log-line { font-family: 'Share Tech Mono', monospace; font-size: 0.68rem; display: flex; gap: 10px; }
+
+    .log-time { color: var(--accent2); }
+
+    footer {
+      position: relative; z-index: 10;
+      border-top: 1px solid var(--border); background: var(--panel);
+      padding: 1rem 2rem; display: flex; justify-content: space-between;
+    }
+
+    .footer-text, .footer-badge { font-family: 'Share Tech Mono', monospace; font-size: 0.68rem; }
+
+    .footer-badge { color: var(--accent); }
+
+    @media (max-width: 480px) {
+      .floor-plan { grid-template-columns: 1fr; }
+      .room-card.full-row { max-width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V21H15v-5h-6v5H3z"/></svg>
+    </div>
+    <div class="header-title">
+      <h1>CASA AUTOMATIZADA — GRUPO 7</h1>
+      <span>Sistema de controle de iluminação</span>
+    </div>
+  </div>
+</header>
+
+<div class="ip-bar">
+  <span class="ip-label">IP da placa</span>
+  <input class="ip-input" id="ipAddress" type="text" placeholder="10.0.0.155" value="10.0.0.155" />
+  <span class="ip-hint">ESP8266 · porta 80</span>
+</div>
+
+<main>
+
+  <div class="section-label"><span>Controle de cômodos</span></div>
+
+  <div class="floor-plan">
+
+    <!-- QUARTO 01 -->
+    <div class="room-card" id="card-led1">
+      <div class="room-top">
+        <div class="room-info">
+          <span class="room-number">CÔMODO / 01</span>
+          <span class="room-name">Quarto 01</span>
+          <span class="room-pin">PINO D2</span>
+        </div>
+        <div class="room-icon">💡</div>
+      </div>
+      <div class="toggle-row">
+        <button class="btn-action" onclick="enviar('/led1/on','led1',true)">Ligar</button>
+        <button class="btn-action" onclick="enviar('/led1/off','led1',false)">Desligar</button>
+      </div>
+      <div class="room-status" id="status-led1">Aguardando comando...</div>
+    </div>
+
+    <!-- QUARTO 02 -->
+    <div class="room-card" id="card-led2">
+      <div class="room-top">
+        <div class="room-info">
+          <span class="room-number">CÔMODO / 02</span>
+          <span class="room-name">Quarto 02</span>
+          <span class="room-pin">PINO D4</span>
+        </div>
+        <div class="room-icon">💡</div>
+      </div>
+      <div class="toggle-row">
+        <button class="btn-action" onclick="enviar('/led3/on','led2',true)">Ligar</button>
+        <button class="btn-action" onclick="enviar('/led3/off','led2',false)">Desligar</button>
+      </div>
+      <div class="room-status" id="status-led2">Aguardando comando...</div>
+    </div>
+
+    <!-- BANHEIRO -->
+    <div class="room-card full-row" id="card-led3">
+      <div class="room-top">
+        <div class="room-info">
+          <span class="room-number">CÔMODO / 03</span>
+          <span class="room-name">Banheiro</span>
+          <span class="room-pin">PINO D3</span>
+        </div>
+        <div class="room-icon">🚿</div>
+      </div>
+      <div class="toggle-row">
+        <button class="btn-action" onclick="enviar('/led2/on','led3',true)">Ligar</button>
+        <button class="btn-action" onclick="enviar('/led2/off','led3',false)">Desligar</button>
+      </div>
+      <div class="room-status" id="status-led3">Aguardando comando...</div>
+    </div>
+
+  </div>
+
+  <!-- CONTROLE GERAL -->
+  <div class="master-bar">
+    <div class="master-label">
+      <strong>Controle geral</strong>
+      <span id="activeCount">0 de 3 ativos</span>
+    </div>
+    <div class="master-actions">
+      <button class="btn-master" onclick="todosOn()">Ligar todos</button>
+      <button class="btn-master" onclick="todosOff()">Desligar todos</button>
+    </div>
+  </div>
+
+  <!-- TEMPERATURA -->
+  <div class="master-bar">
+    <div class="master-label">
+      <strong>Temperatura ambiente</strong>
+      <span>Sensor LM35 · A0</span>
+    </div>
+    <div class="temp-display">
+      <span id="tempValue">--.-</span> °C
+    </div>
+  </div>
+
+  
+  <div class="log-panel">
+    <div class="log-header"><span>Log de eventos</span></div>
+    <div class="log-body" id="logBody">
+      <div class="log-line">
+        <span class="log-time">--:--:--</span>
+        <span>Sistema inicializado.</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span class="footer-text">Ciências da Computação × Arquitetura</span>
+  <span class="footer-badge">ESP8266</span>
+</footer>
+
+<script>
+const state  = { led1: false, led2: false, led3: false };
+const labels = { led1: 'Quarto 01', led2: 'Quarto 02', led3: 'Banheiro' };
+
+function now() {
+  return new Date().toLocaleTimeString('pt-BR', { hour12: false });
+}
+
+function addLog(msg) {
+  const body = document.getElementById('logBody');
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `<span class="log-time">${now()}</span><span>${msg}</span>`;
+  body.appendChild(line);
+  body.scrollTop = body.scrollHeight;
+}
+
+function updateCounter() {
+  const active = Object.values(state).filter(Boolean).length;
+  document.getElementById('activeCount').textContent = `${active} de 3 ativos`;
+}
+
+function setVisual(id, on) {
+  state[id] = on;
+  document.getElementById('card-' + id).classList.toggle('on', on);
+  const status = document.getElementById('status-' + id);
+  status.textContent = on ? 'LIGADO' : 'DESLIGADO';
+  status.className = 'room-status' + (on ? ' ok' : '');
+  updateCounter();
+}
+
+function enviar(rota, id, ligar) {
+  const ip = document.getElementById('ipAddress').value.trim();
+  if (!ip) { alert('Informe o IP da placa.'); return; }
+
+  fetch(`http://${ip}${rota}`)
+    .then(res => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setVisual(id, ligar);
+      addLog(`${labels[id]} → ${ligar ? 'LIGADO' : 'DESLIGADO'}`);
+    })
+    .catch(err => {
+      document.getElementById('status-' + id).textContent = 'Erro na conexão';
+      addLog(`Erro: ${err.message}`);
+    });
+}
+
+function todosOn()  { Object.keys(state).forEach(id => enviar(`/${id}/on`,  id, true));  }
+function todosOff() { Object.keys(state).forEach(id => enviar(`/${id}/off`, id, false)); }
+
+function atualizarTemperatura() {
+  const ip = document.getElementById('ipAddress').value.trim();
+  if (!ip) return;
+  fetch(`http://${ip}/temperatura`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('tempValue').textContent =
+        parseFloat(data.temperatura).toFixed(1);
+    })
+    .catch(() => {
+      document.getElementById('tempValue').textContent = '--.-';
+    });
+}
+
+setInterval(atualizarTemperatura, 2000);
+atualizarTemperatura();
+</script>
+
+</body>
+</html>
